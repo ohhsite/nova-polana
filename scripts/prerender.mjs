@@ -1,9 +1,9 @@
 import fs from 'node:fs/promises';
 import { render, site, faq } from '../.ssr/entry-server.js';
-const raw=process.env.SITE_URL?.trim()||site.url;
+const raw=process.env.SITE_URL?.trim()||site.url||'https://nova-polana.pl';
 let url='';
 if(raw){const parsed=new URL(raw);if(parsed.protocol!=='https:'||parsed.pathname!=='/'||parsed.search||parsed.hash)throw Error('SITE_URL musi być adresem głównym domeny HTTPS, np. https://twoja-domena.pl');url=parsed.origin;}
-if(process.env.REQUIRE_SITE_URL==='1'&&!url)throw Error('Przed publikacją ustaw SITE_URL na docelową domenę HTTPS.');
+if(!url)throw Error('Brak poprawnej domeny. Publikacja została zatrzymana, aby nie wygenerować blokady indeksowania.');
 const template=await fs.readFile('dist/index.html','utf8');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const title='Imprezy okolicznościowe Białystok — Nova Polana';

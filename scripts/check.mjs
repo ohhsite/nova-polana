@@ -30,3 +30,13 @@ assert.ok(sitemap.includes('<loc>'+canonical[1]+'</loc>'));
 assert.ok(robots.includes('Sitemap: '+canonical[1]+'sitemap.xml'));
 assert.equal(ld['@graph'][0].url+'/',canonical[1]);
 console.log('OK: indeksowanie, canonical, robots.txt, sitemap.xml i spójna domena.');
+
+for (const filename of await fs.readdir('dist/images')) {
+ if (!filename.endsWith('.webp')) continue;
+ const bytes=await fs.readFile('dist/images/'+filename);
+ assert.ok(bytes.length>12, 'Puste lub uszkodzone zdjęcie: '+filename);
+ assert.equal(bytes.toString('ascii',0,4),'RIFF','Nagłówek obrazu: '+filename);
+ assert.equal(bytes.toString('ascii',8,12),'WEBP','Format obrazu: '+filename);
+ assert.equal(bytes.readUInt32LE(4)+8,bytes.length,'Pełny plik obrazu: '+filename);
+}
+console.log('OK: wszystkie pliki WebP są niepuste i mają poprawny nagłówek oraz rozmiar.');
