@@ -56,6 +56,10 @@ section{position:relative;padding:clamp(72px,10vw,120px) 0}
 .links a{color:var(--cream);text-decoration:none;font-size:14px;font-weight:600;opacity:.85}
 .links a:hover{opacity:1;color:var(--gold)}
 .links .btn{padding:10px 20px;font-size:13px;opacity:1}
+.links .soc-ic{display:inline-flex;align-items:center;gap:8px;opacity:.85}
+.links .soc-ic span{display:none}
+@media (max-width:900px){.links .soc-ic span{display:inline}}
+.where .btns .btn svg{flex:none}
 .burger{display:none;background:none;border:0;width:44px;height:44px;color:var(--cream);cursor:pointer}
 @media (max-width:900px){
   .burger{display:grid;place-items:center}
@@ -260,6 +264,8 @@ footer .copy{margin-top:40px;font-size:12px;letter-spacing:.2em;opacity:.55;text
       <a href="#bombki">Bombki</a>
       <a href="#wystawcy">Wystawcy</a>
       <a href="#info">Dojazd</a>
+      <a class="soc-ic" data-show="facebook" id="fbNav" href="#" target="_blank" rel="noopener" aria-label="Facebook"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9H16l.6-4h-3.1V9c0-.6.4-1 1-1z"/></svg><span>Facebook</span></a>
+      <a class="soc-ic" data-show="instagram" id="igNav" href="#" target="_blank" rel="noopener" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>Instagram</span></a>
       <a class="btn btn-gold" href="#bombki">Zapisz dziecko</a>
     </nav>
   </div>
@@ -496,8 +502,9 @@ footer .copy{margin-top:40px;font-size:12px;letter-spacing:.2em;opacity:.55;text
         </dl>
         <div class="btns">
           <a class="btn btn-red" id="mapBtn" data-show="maps" href="#" target="_blank" rel="noopener">Wyznacz trasę</a>
-          <a class="btn btn-red" id="fbBtn" data-show="facebook" href="#" target="_blank" rel="noopener" style="background:var(--brown)">Napisz na Messengerze</a>
-          <a class="btn btn-red" id="igBtn" data-show="instagram" href="#" target="_blank" rel="noopener" style="background:var(--brown)">Instagram</a>
+          <a class="btn btn-red" id="fbBtn" data-show="facebook" href="#" target="_blank" rel="noopener" style="background:var(--brown)"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.4 2 2 6.1 2 11.4c0 2.9 1.4 5.5 3.7 7.2V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.6 0 10-4.1 10-9.4S17.6 2 12 2zm1 12.6-2.5-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.5 5.8z"/></svg> Napisz na Messengerze</a>
+          <a class="btn btn-red" id="fbPage" data-show="facebook" href="#" target="_blank" rel="noopener" style="background:var(--brown)"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9H16l.6-4h-3.1V9c0-.6.4-1 1-1z"/></svg> Facebook</a>
+          <a class="btn btn-red" id="igBtn" data-show="instagram" href="#" target="_blank" rel="noopener" style="background:var(--brown)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg> Instagram</a>
         </div>
       </div>
     </div>
@@ -532,9 +539,9 @@ const NP = {
   maps:      '',   // link z Google Maps (Udostępnij → Kopiuj link)
   phone:     '+48 887 788 951',
   email:     'novapolanagc@gmail.com',
-  facebook:  '',   // np. 'https://facebook.com/novapolana'
-  messenger: '',   // np. 'https://m.me/novapolana' (jeśli puste – użyje facebook)
-  instagram: '',   // np. 'https://instagram.com/novapolana'
+  facebook:  'https://www.facebook.com/novapolanabialystok',
+  messenger: 'https://m.me/novapolanabialystok',
+  instagram: 'https://www.instagram.com/nova_polana/',
 };
 const EVENT = { start: '2026-12-06T12:00:00+01:00', end: '2026-12-06T18:00:00+01:00' };
 
@@ -548,6 +555,8 @@ const EVENT = { start: '2026-12-06T12:00:00+01:00', end: '2026-12-06T18:00:00+01
   if (NP.maps) document.getElementById('mapBtn').href = NP.maps;
   const msg = NP.messenger || NP.facebook;
   if (NP.facebook){ document.getElementById('fbBtn').href = msg; document.getElementById('fbFoot').href = NP.facebook; }
+  if (NP.facebook){ document.getElementById('fbPage').href = NP.facebook; document.getElementById('fbNav').href = NP.facebook; }
+  if (NP.instagram) document.getElementById('igNav').href = NP.instagram;
   if (NP.instagram){ document.getElementById('igBtn').href = NP.instagram; document.getElementById('igFoot').href = NP.instagram; }
   // przyciski „zapisz / zapytaj" prowadzą do Messengera, gdy jest ustawiony
   if (msg) document.querySelectorAll('.js-contact').forEach(a => { a.href = msg; a.target='_blank'; a.rel='noopener'; });
