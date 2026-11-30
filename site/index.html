@@ -446,12 +446,10 @@ footer .copy{margin-top:40px;font-size:12px;letter-spacing:.2em;opacity:.55;text
       <div class="kicker">Zapisy · 6 grudnia, 15:00</div>
       <h2 class="h2">Zapisz dziecko na <em>bombki</em></h2>
       <p class="lead">Wypełnij formularz, a my potwierdzimy miejsce mailem lub telefonicznie. Płatność na miejscu – 35 zł za dziecko.</p>
-      <form class="sf" id="signupForm" action="https://formsubmit.co/novapolanagc@gmail.com" method="POST" novalidate>
-        <input type="hidden" name="_subject" value="Zapis na warsztaty bombek – Jarmark Nova Polana">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" value="https://nova-polana.pl/#zapisy-ok">
-        <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <form class="sf" id="signupForm" method="POST" novalidate>
+        <input type="hidden" name="subject" value="Zapis na warsztaty bombek – Jarmark Nova Polana">
+        <input type="hidden" name="from_name" value="Strona nova-polana.pl">
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div><label for="sf-parent">Imię i nazwisko rodzica *</label><input id="sf-parent" name="Rodzic" required autocomplete="name"></div>
         <div><label for="sf-phone">Telefon *</label><input id="sf-phone" name="Telefon" type="tel" required autocomplete="tel" inputmode="tel" placeholder="np. 600 100 200"></div>
         <div class="full"><label for="sf-email">E-mail *</label><input id="sf-email" name="email" type="email" required autocomplete="email"></div>
@@ -592,6 +590,7 @@ const NP = {
   facebook:  'https://www.facebook.com/novapolanabialystok',
   messenger: 'https://m.me/novapolanabialystok',
   instagram: 'https://www.instagram.com/nova_polana/',
+  formKey:   '',   // klucz Web3Forms (web3forms.com) – zgłoszenia z formularza bombek trafiają wtedy mailem na adres przypisany do klucza
 };
 const EVENT = { start: '2026-12-06T12:00:00+01:00', end: '2026-12-06T18:00:00+01:00' };
 
@@ -615,23 +614,34 @@ const EVENT = { start: '2026-12-06T12:00:00+01:00', end: '2026-12-06T18:00:00+01
 /* ---- zapisy na bombki ---- */
 (function(){
   const f=document.getElementById('signupForm'); if(!f) return;
+  const TO='novapolanagc@gmail.com';
   const msg=document.getElementById('sfMsg'), cnt=document.getElementById('sf-count'), tot=document.getElementById('sfTotal');
   const upd=()=>tot.textContent='Do zapłaty na miejscu: '+(35*+cnt.value)+' zł'; cnt.addEventListener('change',upd);
   const show=(t,ok)=>{msg.hidden=false;msg.className='sf-msg '+(ok?'ok':'err');msg.innerHTML=t;};
-  if(location.hash==='#zapisy-ok'){f.hidden=true;show('Dziękujemy! Zgłoszenie dotarło – potwierdzimy miejsce mailem lub telefonicznie.',true);}
+  const fields=()=>[['Rodzic','Rodzic'],['Telefon','Telefon'],['E-mail','email'],['Liczba dzieci','Liczba dzieci'],['Wiek dzieci','Wiek dzieci'],['Imiona dzieci','Imiona dzieci'],['Uwagi','Uwagi']]
+    .map(([l,n])=>l+': '+(f.elements[n].value||'–')).join('\n');
+  const mailto=()=>'mailto:'+TO+'?subject='+encodeURIComponent('Zapis na warsztaty bombek – Jarmark Nova Polana')+'&body='+encodeURIComponent('Dzień dobry,\nchcę zapisać dziecko na warsztaty bombek 6 grudnia o 15:00.\n\n'+fields()+'\n\nWyrażam zgodę na przetwarzanie danych w celu zapisu.');
+  const done=()=>{f.reset();upd();f.hidden=true;show('Dziękujemy! Zgłoszenie dotarło – potwierdzimy miejsce mailem lub telefonicznie.',true);};
   f.addEventListener('submit',async e=>{
     e.preventDefault();
     if(!f.checkValidity()){f.reportValidity();return;}
+    if(f.elements.botcheck.checked) return;
+    if(!NP.formKey){ // bez klucza: gotowy mail w programie pocztowym
+      const link=mailto(); location.href=link;
+      show('Otworzyliśmy gotową wiadomość w Twojej poczcie – wystarczy kliknąć „Wyślij”. Nie otworzyła się? <a href="'+link+'">Kliknij tutaj</a> albo napisz na <a href="mailto:'+TO+'">'+TO+'</a> / zadzwoń: <a href="tel:+48887788951">887 788 951</a>.',true);
+      return;
+    }
     const b=f.querySelector('button'); b.disabled=true; b.textContent='Wysyłanie…';
+    const ac=new AbortController(), t=setTimeout(()=>ac.abort(),20000);
     try{
-      const r=await fetch('https://formsubmit.co/ajax/novapolanagc@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)});
+      const d=new FormData(f); d.append('access_key',NP.formKey); d.append('replyto',f.elements.email.value);
+      const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Accept':'application/json'},body:d,signal:ac.signal});
       const j=await r.json().catch(()=>({}));
-      if(!r.ok||j.success==='false'||j.success===false) throw new Error(j.message||r.status);
-      f.reset(); upd(); f.hidden=true;
-      show('Dziękujemy! Zgłoszenie dotarło – potwierdzimy miejsce mailem lub telefonicznie.',true);
+      if(!r.ok||!j.success) throw new Error(j.message||r.status);
+      done();
     }catch(err){
-      show('Nie udało się wysłać formularza. Napisz do nas na <a href="mailto:novapolanagc@gmail.com">novapolanagc@gmail.com</a> lub zadzwoń: <a href="tel:+48887788951">887 788 951</a>.',false);
-    }finally{b.disabled=false;b.textContent='Wyślij zgłoszenie';}
+      show('Nie udało się wysłać formularza automatycznie. <a href="'+mailto()+'">Wyślij zgłoszenie mailem</a> (treść uzupełni się sama) albo zadzwoń: <a href="tel:+48887788951">887 788 951</a>.',false);
+    }finally{clearTimeout(t);b.disabled=false;b.textContent='Wyślij zgłoszenie';}
   });
 })();
 
