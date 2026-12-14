@@ -7,7 +7,7 @@ Treści do uzupełnienia są w słownikach SITE i CHOINKI poniżej.
 import os, html
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site')
-VER = '5'  # podbij po zmianie css/js, żeby przeglądarki pobrały nowe pliki
+VER = '6'  # podbij po zmianie css/js, żeby przeglądarki pobrały nowe pliki
 
 SITE = {
     'name': 'Nova Polana Grill & Chill',
@@ -26,8 +26,19 @@ SITE = {
 # ---- SPRZEDAŻ CHOINEK – uzupełnij, puste pola się nie wyświetlają ----
 CHOINKI = {
     'godziny': [],   # np. [('pon–pt', '10:00–19:00'), ('sob–niedz', '9:00–18:00')]
-    'ceny': [],      # np. [('Świerk do 150 cm', 'od 79 zł'), ('Jodła kaukaska 150–180 cm', 'od 149 zł')]
-    'gatunki': [],   # np. ['jodła kaukaska', 'świerk srebrny', 'świerk pospolity']
+    'ceny': [
+        ('Świerk pospolity', '120–200 zł'),
+        ('Świerk kłujący', '150–230 zł'),
+        ('Jodła standard', '250–300 zł'),
+        ('Jodła prima', '350–400 zł'),
+        ('Jodła w donicy', '180 zł'),
+    ],
+    'dodatki': [
+        ('Stojak plastikowy', '50 zł'),
+        ('Dostawa na terenie Białegostoku', '50 zł'),
+        ('Wniesienie choinki', '50 zł'),
+    ],
+    'gatunki': ['świerk pospolity', 'świerk kłujący', 'jodła (standard i prima)', 'jodła w donicy'],
     'do_kiedy': '',  # np. 'do 23 grudnia'
 }
 
@@ -182,7 +193,7 @@ def p_index():
     cards = ''.join(f'''<a class="card rv" href="{h}"><div class="ph">{photo(img, alt, '(max-width:640px) 100vw, 33vw')}</div>
       <div class="bd">{f'<span class="tag {tc}">{tag}</span>' if tag else ''}<h3>{t}</h3><p>{d}</p><span class="more">{m} →</span></div></a>'''
       for h, img, alt, tag, tc, t, d, m in [
-        ('/choinki', 'plener', 'Teren Nova Polana', 'Sezon świąteczny', 'red', 'Sprzedaż choinek', 'Żywe, cięte choinki prosto na święta. Przyjedź na Kopernika 58 C, wybierz drzewko i zabierz je do domu.', 'Zobacz szczegóły'),
+        ('/choinki', 'plener', 'Teren Nova Polana', 'Sezon świąteczny', 'red', 'Sprzedaż choinek', 'Świerki i jodły od 120 zł, także w donicy. Przyjedź na Kopernika 58 C albo zamów dostawę po Białymstoku.', 'Zobacz szczegóły'),
         ('/imprezy', 'wesele', 'Namiot przygotowany na przyjęcie', '', '', 'Co organizujemy', 'Wesela i poprawiny, imprezy firmowe, urodziny, przyjęcia rodzinne i wigilie firmowe – w plenerze i pod namiotem.', 'Poznaj ofertę'),
         ('/miejsce', 'relaks', 'Jacuzzi i sauna w strefie relaksu', '', '', 'Miejsce i atrakcje', 'Zielona polana, namioty eventowe, grill, ognisko, jacuzzi, sauna i atrakcje dla dzieci. Zobacz galerię.', 'Zobacz miejsce'),
       ])
@@ -192,7 +203,7 @@ def p_index():
     body += f'''
 <section class="season"><div class="wrap in">
   {TREE_ART}
-  <div><b>Sezon na choinki – tutaj kupisz super choinkę!</b><p>Sprzedaż żywych choinek na Nova Polana, ul. Kopernika 58 C. Sprawdź, jak to działa.</p></div>
+  <div><b>Sezon na choinki – tutaj kupisz super choinkę!</b><p>Świerki i jodły od 120 zł · dostawa po Białymstoku · ul. Kopernika 58 C</p></div>
   <a class="btn btn-gold" href="/choinki">Choinki →</a>
 </div></section>
 
@@ -219,10 +230,11 @@ def p_choinki():
     C = CHOINKI
     hours = ''.join(f'<div class="row"><span>{d}</span><b>{h}</b></div>' for d, h in C['godziny'])
     prices = ''.join(f'<div class="row"><span>{d}</span><b>{p}</b></div>' for d, p in C['ceny'])
+    extras = ''.join(f'<div class="row"><span>{d}</span><b>{p}</b></div>' for d, p in C['dodatki'])
     kiedy = 'Godziny sprzedaży – zadzwoń lub napisz' if not C['godziny'] else 'Godziny w tabeli poniżej'
     body = hero('Sezon świąteczny · Kopernika 58 C', 'Tutaj kupisz <em>super choinkę</em>',
-        'Żywe, cięte choinki na święta w Nova Polana. Przyjedź, wybierz drzewko, które Ci się podoba, i zabierz je prosto pod swój dach.',
-        'plener', 'Teren Nova Polana', btns=B_CALL + B_MAP,
+        'Świerki i jodły na święta – cięte i w donicy, od 120 zł. Przyjedź, wybierz drzewko, które Ci się podoba, albo zamów dostawę po Białymstoku.',
+        'plener', 'Teren Nova Polana', btns=B_CALL + '<a class="btn btn-ghost" href="#cennik">Zobacz cennik</a>',
         meta=f'<div class="meta"><span>{IC["pin"]}{SITE["address"]}, Białystok</span><span>{IC["phone"]}{SITE["phone"]}</span>'
              + (f'<span>{IC["clock"]}{C["do_kiedy"]}</span>' if C['do_kiedy'] else '') + '</div>', xmas=True)
     body += f'''
@@ -232,8 +244,8 @@ def p_choinki():
   <div class="facts">
     <div class="fact rv">{IC['pin']}<b>Gdzie?</b><small>{SITE['address']}<br>Białystok</small></div>
     <div class="fact rv">{IC['clock']}<b>Kiedy?</b><small>{C['do_kiedy'] + '<br>' if C['do_kiedy'] else ''}{kiedy}</small></div>
-    <div class="fact rv">{IC['tree']}<b>Jakie?</b><small>żywe, cięte choinki<br>różne wielkości</small></div>
-    <div class="fact rv">{IC['phone']}<b>Pytania?</b><small><a href="tel:{SITE['tel']}">{SITE['phone']}</a><br>lub Messenger</small></div>
+    <div class="fact rv">{IC['tree']}<b>Jakie?</b><small>świerki i jodły<br>od 120 zł</small></div>
+    <div class="fact rv">{IC['phone']}<b>Dostawa?</b><small>po Białymstoku – 50 zł<br>wniesienie – 50 zł</small></div>
   </div>
 </div></section>
 
@@ -242,14 +254,15 @@ def p_choinki():
   <div class="steps">
     <div class="rv"><h3>Przyjedź</h3><p>Wpadnij na Nova Polana przy ul. Kopernika 58 C w Białymstoku. Przed przyjazdem możesz zadzwonić i zapytać o dostępne drzewka.</p></div>
     <div class="rv"><h3>Wybierz</h3><p>Obejrzyj choinki na miejscu i wybierz wielkość oraz kształt, który pasuje do Twojego salonu.</p></div>
-    <div class="rv"><h3>Zabierz do domu</h3><p>Płacisz na miejscu i zabierasz drzewko prosto do domu – gotowe na świąteczne ozdoby.</p></div>
+    <div class="rv"><h3>Zabierz lub zamów dostawę</h3><p>Płacisz na miejscu i zabierasz drzewko albo zamawiasz dostawę po Białymstoku (50 zł) – możemy też wnieść choinkę do mieszkania (50 zł).</p></div>
   </div>
 </div></section>
 '''
-    if hours or prices:
-        body += '<section><div class="wrap grid g2">'
+    if hours or prices or extras:
+        body += '<section id="cennik"><div class="wrap grid g2" style="align-items:start">'
+        if prices: body += f'<div class="rv"><div class="kicker" style="color:var(--red)">Cennik</div><h2 class="h2">Ceny <em>choinek</em></h2><div class="prices">{prices}</div><p class="note">Cena w podanym przedziale zależy od wielkości i kształtu drzewka.</p></div>'
+        if extras: body += f'<div class="rv"><div class="kicker" style="color:var(--red)">Dodatki i dostawa</div><h2 class="h2">Przywieziemy <em>pod drzwi</em></h2><div class="prices">{extras}</div><p class="note">Dostawę i wniesienie zamówisz telefonicznie: <a href="tel:{SITE["tel"]}">{SITE["phone"]}</a>.</p></div>'
         if hours: body += f'<div class="rv"><div class="kicker" style="color:var(--red)">Godziny</div><h2 class="h2">Kiedy <em>otwarte</em></h2><div class="prices">{hours}</div></div>'
-        if prices: body += f'<div class="rv"><div class="kicker" style="color:var(--red)">Cennik</div><h2 class="h2">Ceny <em>choinek</em></h2><div class="prices">{prices}</div><p class="note">Ceny brutto. Ostateczna cena zależy od wielkości i kształtu drzewka.</p></div>'
         body += '</div></section>'
     body += f'''
 <section style="padding-top:0"><div class="wrap">
@@ -258,13 +271,15 @@ def p_choinki():
     ('Gdzie kupię choinkę?', f'Na terenie Nova Polana, ul. Mikołaja Kopernika 58 C w Białymstoku. <a href="{SITE["maps"]}" target="_blank" rel="noopener">Wyznacz trasę w Google Maps</a>.'),
     ('W jakich godzinach można przyjechać?', ('Aktualne godziny sprzedaży znajdziesz w tabeli powyżej.' if C['godziny'] else f'Zadzwoń pod <a href="tel:{SITE["tel"]}">{SITE["phone"]}</a> lub napisz na Messengerze – podamy aktualne godziny sprzedaży.')),
     ('Ile kosztuje choinka?', ('Orientacyjne ceny znajdziesz w cenniku powyżej – ostateczna cena zależy od wielkości i kształtu drzewka.' if C['ceny'] else 'Cena zależy od gatunku, wielkości i kształtu drzewka. Zadzwoń lub napisz – podamy aktualne ceny.')),
+    ('Czy dowozicie choinki?', f'Tak – dostawa na terenie Białegostoku kosztuje 50 zł, a wniesienie choinki do mieszkania dodatkowe 50 zł. Zamów telefonicznie: <a href="tel:{SITE["tel"]}">{SITE["phone"]}</a>.'),
+    ('Czy kupię u Was stojak?', 'Tak, na miejscu jest plastikowy stojak na choinkę – 50 zł.'),
     ('Czy mogę zarezerwować choinkę wcześniej?', f'Zapytaj telefonicznie lub na Messengerze – ustalimy, czy da się odłożyć wybrane drzewko.'),
     ('Jak dbać o choinkę, żeby długo postała?', 'Przed wstawieniem do stojaka podetnij pień o 2–3 cm, postaw drzewko w stojaku z wodą i regularnie ją uzupełniaj. Nie ustawiaj choinki tuż przy kaloryferze ani kominku.'),
   ])}
 </div></section>
 ''' + cta('Choinki', 'Do zobaczenia <em>na polanie!</em>', f'{SITE["address"]}, Białystok. Masz pytanie o choinki? Zadzwoń lub napisz.', B_CALL + B_MSG, red=True)
     return page('choinki', 'Choinki Białystok – sprzedaż choinek · Nova Polana, Kopernika 58 C',
-        'Tutaj kupisz super choinkę! Sprzedaż żywych, ciętych choinek w Nova Polana – ul. Kopernika 58 C, Białystok. Przyjedź, wybierz i zabierz do domu.', body, xmas=True)
+        'Tutaj kupisz super choinkę! Świerki i jodły od 120 zł, jodła w donicy, stojaki i dostawa po Białymstoku – Nova Polana, ul. Kopernika 58 C.', body, xmas=True)
 
 # ================= CO ORGANIZUJEMY =================
 def p_imprezy():
